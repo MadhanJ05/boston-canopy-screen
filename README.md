@@ -20,4 +20,4 @@ Where Boston should plant new trees and protect existing ones, who lives in each
 
 City of Boston Parks and Recreation, Tree Canopy Change Assessment (Analyze Boston); Heat Watch Boston 2019 (CAPA Strategies, NOAA archive); Sentinel-2 imagery (European Space Agency); U.S. Census Bureau, ACS 5-year 2015-2019.
 
-Student prototype by Group 7, ALY6980 Capstone (Northeastern University, Fall 2026). Not an official City tool.
+Student prototype by Group 7, ALY6980 Capstone. Not an official City tool.
