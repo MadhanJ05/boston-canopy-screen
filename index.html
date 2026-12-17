@@ -130,7 +130,7 @@ header.top .sub { color: var(--muted); font-size: 1.05rem; }
 .makeup { display: flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 1px; }
 .makeup i { display: block; height: 100%; }
 .find { display: flex; gap: 8px; align-items: center; }
-.find input { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 5px 8px; width: 7rem; }
+.find input { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 5px 8px; width: 9.5rem; }
 
 .lower { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; align-content: start; }
@@ -172,9 +172,8 @@ footer a { color: var(--muted); }
 <body>
 <main class="page">
   <header class="top">
-    <p class="eyebrow">ALY6980 · Group 7 · student prototype</p>
     <h1>Where Boston should plant and protect trees</h1>
-    <p class="sub">Plant where people live. Protect where canopy is falling. Check the heat first where it was never measured.</p>
+    <p class="sub">Plant where people live. Protect where canopy is falling.</p>
   </header>
 
   <section class="controls" aria-label="List settings">
@@ -185,7 +184,7 @@ footer a { color: var(--muted); }
       </div>
       <div class="seg" id="mode" role="group" aria-label="Map shows">
         <button type="button" data-v="score" aria-pressed="true">Priority</button>
-        <button type="button" data-v="robust" aria-pressed="false">Robustness</button>
+        <button type="button" data-v="robust" aria-pressed="false">Robust</button>
         <button type="button" data-v="conf" aria-pressed="false">Heat confidence</button>
         <button type="button" data-v="people" aria-pressed="false">Residents</button>
       </div>
@@ -234,8 +233,8 @@ footer a { color: var(--muted); }
     <div class="panel">
       <div class="idrow">
         <h2 id="list-title">Plant list</h2>
-        <div class="find"><label for="find" class="small muted">Find</label><input id="find" list="ids" placeholder="L-11"><datalist id="ids"></datalist>
-          <button type="button" class="btn" id="csv">CSV</button></div>
+        <div class="find"><input id="find" list="ids" placeholder="Find, e.g. L-11" aria-label="Find hexagon"><datalist id="ids"></datalist>
+          <button type="button" class="btn" id="csv" hidden>CSV</button></div>
       </div>
       <div class="tablewrap">
         <table>
@@ -245,17 +244,16 @@ footer a { color: var(--muted); }
       </div>
     </div>
     <div class="panel">
-      <h2>Who it reaches</h2>
-      <p class="small muted">Share of each group living on the list.</p>
+      <h2>Share of each group reached</h2>
       <div class="reach" id="reach"></div>
-      <p class="small muted" id="reach-note"></p>
+      <p class="small muted" id="reach-note" hidden></p>
     </div>
   </section>
 
   <section class="lower">
     <div class="panel">
-      <h2>How good is the heat map?</h2>
-      <p class="small muted" id="r2-note"></p>
+      <h2>Heat map error grows with distance</h2>
+      <p class="small muted" id="r2-note" hidden></p>
       <div id="chart"></div>
     </div>
     <div class="panel">
@@ -265,8 +263,8 @@ footer a { color: var(--muted); }
   </section>
 
   <footer>
-    <p>Data: City of Boston Parks and Recreation (Analyze Boston) · Heat Watch Boston 2019 · Sentinel-2 · ACS 2015-2019</p>
-    <p>Robust = top 10% in 10,000 random weightings</p>
+    <p>Student prototype (Group 7, ALY6980), not an official City tool</p>
+    <p>Data: City of Boston · Heat Watch 2019 · ACS 2015-2019</p>
     <p><a href="boston-canopy-screen-v2.html">Full version</a></p>
   </footer>
 </main>
@@ -461,24 +459,24 @@ const DATA = {"meta":{"w":1000,"h":858,"eligible":493,"k":49,"city_canopy_resw":
     const cw = top.reduce((s, h) => s + h.r[0] * h.cc24, 0) / (top.reduce((s, h) => s + h.r[0], 0) || 1);
     const core = top.filter(h => rob(h).cls === "stable core").length;
     document.getElementById("summary").innerHTML = `
-      <div class="tile"><b>${fmt(R[0])}</b><span>residents reached (${(100 * R[0] / TOT[0]).toFixed(1)}% of Boston)</span></div>
-      <div class="tile"><b>${core} of ${K}</b><span>hold under any weighting</span></div>
-      <div class="tile"><b>${c.extrapolated} of ${K}</b><span>need a heat check first</span>
+      <div class="tile"><b>${fmt(R[0])}</b><span>residents (${(100 * R[0] / TOT[0]).toFixed(1)}% of Boston)</span></div>
+      <div class="tile"><b>${core}/${K}</b><span title="On the list in 90%+ of 10,000 random weightings">robust to weights</span></div>
+      <div class="tile"><b>${c.extrapolated}/${K}</b><span>verify heat first</span>
         <div class="tbar" aria-hidden="true"><i style="flex:${c.trust};background:var(--trust)"></i><i style="flex:${c.caution};background:var(--caution)"></i><i style="flex:${c.extrapolated};background:var(--extrap)"></i></div></div>
-      <div class="tile"><b>${cw.toFixed(1)}%</b><span>canopy where they live (city ${Math.round(M.city_canopy_resw)}%)</span></div>`;
+      <div class="tile"><b>${cw.toFixed(1)}%</b><span>canopy (city ${Math.round(M.city_canopy_resw)}%)</span></div>`;
   }
   function recommend(h) {
-    if (h.st === "nodata") return ["na", "No heat data here.", ""];
-    if (h.st === "small") return ["na", "Too small to assess.", ""];
-    if (h.st === "half") return ["na", "Partial hexagon, not ranked.", ""];
+    if (h.st === "nodata") return ["na", "No heat data", ""];
+    if (h.st === "small") return ["na", "Too small", ""];
+    if (h.st === "half") return ["na", "Not ranked", ""];
     const inTop = cur.top.has(h.id), t = conf(h), name = state.list;
     let extra = "";
-    if (inTop && name === "plant" && h.og != null && h.og < 5) extra = "Little open ground: plan street trees.";
-    if (other.top.has(h.id)) extra += `${extra ? " " : ""}Also on the ${name === "plant" ? "protect" : "plant"} list.`;
-    if (!inTop) return [t, `Not on the ${name} list.`, extra];
-    if (t === "trust") return [t, "On the list. Heat well supported: go to site visit.", extra];
-    if (t === "caution") return [t, "On the list. Heat partly supported: check on site.", extra];
-    return [t, "On the list. Heat is modeled: verify first.", extra];
+    if (inTop && name === "plant" && h.og != null && h.og < 5) extra = "Little open ground: street trees";
+    if (other.top.has(h.id)) extra += `${extra ? " · " : ""}Also on ${name === "plant" ? "protect" : "plant"} list`;
+    if (!inTop) return [t, "Not on this list", extra];
+    if (t === "trust") return [t, "Ready for a site visit", extra];
+    if (t === "caution") return [t, "Check heat on site", extra];
+    return [t, "Verify heat first", extra];
   }
   function card() {
     const C = document.getElementById("card");
@@ -491,15 +489,14 @@ const DATA = {"meta":{"w":1000,"h":858,"eligible":493,"k":49,"city_canopy_resw":
     let critBlock = "";
     if (h.st === "ranked") {
       const r = rob(h), crit = L.people ? [...L.crit, "people"] : L.crit;
-      facts += `<dt>Rank</dt><dd>${cur.rank[h.id]} of ${M.eligible}</dd><dt>Robust</dt><dd>${pct(r.pa)}% of weightings</dd>`;
-      if (L.people && h.og != null) facts += `<dt>Open ground</dt><dd>${h.og.toFixed(1)}%</dd>`;
+      facts += `<dt>Rank</dt><dd>${cur.rank[h.id]} of ${M.eligible}</dd><dt>Robust</dt><dd>${pct(r.pa)}%</dd>`;
       critBlock = `<div class="crit">${crit.map(c => `<div class="crow"><span>${CRIT[c].name}</span><span class="v">${CRIT[c].val(h)}</span><span class="bar" title="percentile ${pct(h.p[c])}"><i class="${c === "people" ? "pp" : ""}" style="width:${pct(h.p[c])}%"></i></span></div>`).join("")}</div>`;
     }
-    if (h.cc24 != null) facts += `<dt>Canopy</dt><dd>${h.cc19.toFixed(1)}% → ${h.cc24.toFixed(1)}% (2019 → 2024)</dd>`;
+    if (h.cc24 != null) facts += `<dt>Canopy 2019→24</dt><dd>${h.cc19.toFixed(1)}% → ${h.cc24.toFixed(1)}%</dd>`;
     const people = h.r[0] >= 1 ? `<div class="crit"><div class="makeup" aria-hidden="true">${mk.map(([g, v]) => `<i style="flex:${v};background:${MKC[g]}"></i>`).join("")}<i style="flex:${other4};background:var(--unranked)"></i></div>
       <p class="small muted">${mk.map(([g, v]) => `<span style="color:${MKC[g]}">■</span> ${GN[g]} ${pct(v)}%`).join(" · ")}</p></div>` : "";
     const [hi, lo] = state.cut;
-    const heat = h.st === "nodata" ? "" : `<div class="crit"><h3>Heat confidence</h3>
+    const heat = h.st === "nodata" ? "" : `<div class="crit">
       <p class="periods"><span class="pill ${t === "trust" || t === "extrapolated" ? t : t === "caution" ? "" : "na"}">${CONF_TXT[t]}</span> <span class="small">${h.h == null ? "no value" : h.h.toFixed(1) + "°F (model)"}</span></p>
       ${h.sk != null ? `<div class="meter" style="--lo:${100 * lo}%;--hi:${100 * hi}%" role="img" aria-label="expected skill ${h.sk.toFixed(2)}"><span class="m" style="left:${Math.min(100, 100 * h.sk)}%"></span></div>` : ""}
       <p class="small muted">${h.sk != null ? `Skill ${h.sk.toFixed(2)} · ` : ""}${h.n === 0 ? "no 3 pm readings" : h.n.toLocaleString("en-US") + " readings"}</p></div>`;
@@ -516,11 +513,11 @@ const DATA = {"meta":{"w":1000,"h":858,"eligible":493,"k":49,"city_canopy_resw":
   }
   function list() {
     document.getElementById("list-title").textContent = LISTS[state.list].title;
-    document.getElementById("thead").innerHTML = `<tr><th>#</th><th>Hexagon</th><th>Neighbourhood</th><th class="r">Residents</th><th class="r">Robust</th><th>Heat</th></tr>`;
+    document.getElementById("thead").innerHTML = `<tr><th>#</th><th>Hexagon</th><th>Neighbourhood</th><th class="r">Residents</th><th>Heat</th></tr>`;
     document.getElementById("rows").innerHTML = listRows().map(r => {
       const t = conf(byId[r.id]);
       return `<tr data-id="${r.id}" class="${state.sel === r.id ? "on" : ""}"><td>${r.rank}</td><td><button type="button" data-id="${r.id}">${r.id}</button></td><td>${r.nb}</td>
-        <td class="r">${fmt(r.res)}</td><td class="r" title="${r.rob}">${r.robp}%</td><td><span class="pill ${t === "caution" ? "" : t}">${r.conf}</span></td></tr>`;
+        <td class="r">${fmt(r.res)}</td><td><span class="pill ${t === "caution" ? "" : t}">${r.conf}</span></td></tr>`;
     }).join("");
   }
   document.getElementById("rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) select(tr.dataset.id); });
@@ -540,7 +537,7 @@ const DATA = {"meta":{"w":1000,"h":858,"eligible":493,"k":49,"city_canopy_resw":
       const i = G.indexOf(g), v = R[i] / TOT[i];
       return `<div class="rrow ${g === "all" ? "all" : ""}"><span>${GN[g]}</span><span class="track"><i style="width:${(100 * v / max).toFixed(1)}%"></i>${g === "all" ? "" : `<span class="ref" style="left:${(100 * allShare / max).toFixed(1)}%"></span>`}</span><span class="v">${(100 * v).toFixed(1)}%</span></div>`;
     }).join("");
-    document.getElementById("reach-note").textContent = "ACS 2015-2019. Counted, never weighted by race.";
+    document.getElementById("reach-note").textContent = "";
   }
   function confNote() {
     const c = { trust: 0, caution: 0, extrapolated: 0 };
@@ -577,11 +574,9 @@ const DATA = {"meta":{"w":1000,"h":858,"eligible":493,"k":49,"city_canopy_resw":
   }
   function caveats() {
     document.getElementById("caveats").innerHTML = [
-      "Heat is modeled from one July 2019 campaign, not measured everywhere.",
-      "East Boston and Charlestown had no readings.",
-      "A screening tool: site checks come before planting.",
-      "No claims that trees cause cooling, or about health.",
-      "Resident counts are estimates (ACS 2015-2019).",
+      "Heat is modeled (July 2019), not measured everywhere",
+      "A screening tool: site checks before planting",
+      "No cooling or health claims; residents never weighted by race",
     ].map(t => `<li>${t}</li>`).join("");
   }
 
